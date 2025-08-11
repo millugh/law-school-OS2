@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case Brief Generator (Grok)</title>
+  <meta name="robots" content="noindex,nofollow">
+  <style>
+    :root{
+      --navy:#1f345e; --gold:#c5a76a; --ink:#0f172a; --bg:#f7f7f8; --muted:#6b7280; --ring:#d1d5db;
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink);}
+    .wrap{max-width:760px; margin:0 auto; padding:24px 16px;}
+    .card{background:#fff; border:1px solid var(--ring); border-radius:var(--radius); box-shadow:0 2px 18px rgba(0,0,0,.04); overflow:hidden}
+    .head{background:linear-gradient(180deg,#233a69, #1f345e); color:#fff; padding:18px 20px;}
+    .head h1{margin:0; font-size:20px; letter-spacing:.2px}
+    .head p{margin:6px 0 0; opacity:.85; font-size:13px}
+    .inner{padding:18px; display:grid; gap:16px}
+    .row{display:grid; gap:10px}
+    label{font-weight:600; font-size:13px; color:#111827}
+    input[type="text"], textarea, select{
+      width:100%; border:1px solid var(--ring); border-radius:12px; padding:10px 12px; font-size:14px; background:#fff;
+    }
+    textarea{min-height:96px; resize:vertical; line-height:1.4}
+    .hint{font-size:12px; color:var(--muted)}
+    .grid-2{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+    .actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    button{
+      border:0; border-radius:12px; padding:10px 14px; font-weight:600; cursor:pointer; transition:.15s transform ease;
+      background:var(--navy); color:#fff;
+    }
+    button.secondary{background:#fff; color:var(--navy); border:1px solid var(--navy)}
+    button.ghost{background:#fff; color:#111827; border:1px solid var(--ring)}
+    button:disabled{opacity:.6; cursor:not-allowed}
+    .footer-note{font-size:12px; color:var(--muted)}
+    .pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:4px 8px; border-radius:999px; background:#fff; color:#fff; border:1px solid rgba(255,255,255,.35)}
+    .pill b{color:#fff}
+    .bar{border-top:1px dashed var(--ring); margin:6px 0}
+    .out{white-space:pre-wrap; line-height:1.55}
+    .section{border:1px solid var(--ring); border-radius:14px; padding:14px; background:#fff}
+    .badge{display:inline-block; padding:2px 8px; border-radius:999px; background:var(--gold); color:#1b2437; font-weight:700; font-size:12px}
+    .title{font-weight:800; font-size:15px; margin:0 0 8px}
+    .copy-ok{color:#065f46; font-size:12px; display:none}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:12px; color:#4b5563}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <h1>Case Brief Generator</h1>
+        <p>
+          Powered by Grok (xAI). Paste the case info below and get a concise, class-ready brief.
+          <span class="pill"><b>Model:</b> grok-4</span>
+        </p>
+      </div>
+
+      <div class="inner">
+        <div class="grid-2">
+          <div class="row">
+            <label>Case Name &amp; Citation</label>
+            <input id="case" type="text" placeholder="e.g., Smith v. Jones, 410 U.S. 113 (1973)">
+          </div>
+          <div class="row">
+            <label>Course / Subject (optional)</label>
+            <input id="course" type="text" placeholder="e.g., Constitutional Law">
+          </div>
+        </div>
+
+        <div class="row">
+          <label>Facts</label>
+          <textarea id="facts" placeholder="Key facts relevant to the holding and arguments..."></textarea>
+          <div class="hint">Aim for a few focused paragraphs.</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="row">
+            <label>Procedural History</label>
+            <textarea id="procedure" placeholder="Trial/Appellate posture, key rulings, appeals..."></textarea>
+          </div>
+          <div class="row">
+            <label>Issues</label>
+            <textarea id="issues" placeholder='State as one or two concise “Whether … ?” questions.'></textarea>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="row">
+            <label>Rule of Law</label>
+            <textarea id="rule" placeholder="Controlling legal principle(s)."></textarea>
+          </div>
+          <div class="row">
+            <label>Holding</label>
+            <textarea id="holding" placeholder="Outcome in a sentence; answer to the issue."></textarea>
+          </div>
+        </div>
+
+        <div class="row">
+          <label>Reasoning / Rationale</label>
+          <textarea id="reasoning" placeholder="3–4 sentences on how/why the court reached the decision."></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="row">
+            <label>Concurring / Dissenting (optional)</label>
+            <textarea id="opinions" placeholder="Brief notes on concurrences/dissents."></textarea>
+          </div>
+          <div class="row">
+            <label>Your Analysis (optional)</label>
+            <textarea id="analysis" placeholder="One paragraph—what you think and why."></textarea>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="row">
+            <label>Output style</label>
+            <select id="style">
+              <option value="concise" selected>Concise (class quick-read)</option>
+              <option value="detailed">Detailed (study depth)</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Model</label>
+            <select id="model">
+              <option value="grok-4">grok-4 (recommended)</option>
+              <option value="grok-4-0709">grok-4-0709 (pinned)</option>
+              <option value="grok-3">grok-3</option>
+              <option value="grok-3-mini">grok-3-mini</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="go">Generate Brief</button>
+          <button id="copy" class="secondary" disabled>Copy Markdown</button>
+          <button id="download" class="ghost" disabled>Download .md</button>
+          <span id="copy-ok" class="copy-ok">Copied!</span>
+        </div>
+
+        <div id="status" class="mono"></div>
+        <div id="output"></div>
+
+        <div class="bar"></div>
+        <p class="footer-note">
+          Tip: You can embed this page in Notion via “/Embed” and your Netlify URL. This tool is a study aid—double-check against the opinion.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_PATH = "/.netlify/functions/grok-brief";
+
+    const els = {
+      case: document.getElementById('case'),
+      course: document.getElementById('course'),
+      facts: document.getElementById('facts'),
+      procedure: document.getElementById('procedure'),
+      issues: document.getElementById('issues'),
+      rule: document.getElementById('rule'),
+      holding: document.getElementById('holding'),
+      reasoning: document.getElementById('reasoning'),
+      opinions: document.getElementById('opinions'),
+      analysis: document.getElementById('analysis'),
+      style: document.getElementById('style'),
+      model: document.getElementById('model'),
+      go: document.getElementById('go'),
+      copy: document.getElementById('copy'),
+      download: document.getElementById('download'),
+      output: document.getElementById('output'),
+      status: document.getElementById('status'),
+      copyOk: document.getElementById('copy-ok'),
+    };
+
+    // Persist last inputs locally so you can refresh without losing work
+    const fields = ["case","course","facts","procedure","issues","rule","holding","reasoning","opinions","analysis","style","model"];
+    fields.forEach(k=>{
+      const el = els[k];
+      const v = localStorage.getItem("brief_"+k);
+      if(v!==null) el.value = v;
+      el.addEventListener('input', ()=> localStorage.setItem("brief_"+k, el.value));
+    });
+
+    const mdFromBrief = (b) => {
+      // Build readable markdown from structured JSON
+      const sec = (t, v) => v && v.trim() ? `### ${t}\n${v.trim()}\n` : "";
+      const list = (arr)=> Array.isArray(arr) && arr.length ? arr.map(x=>`- ${x}`).join("\n")+"\n" : "";
+
+      let md = `# ${b.caseNameCitation || 'Case Brief'}\n`;
+      if (b.course) md += `*Course:* ${b.course}\n\n`;
+      md += sec("Facts", b.facts);
+      md += sec("Procedural History", b.proceduralHistory);
+      md += b.issues && b.issues.length ? `### Issues\n${list(b.issues)}\n` : "";
+      md += sec("Rule of Law", b.ruleOfLaw);
+      md += sec("Holding", b.holding);
+      md += sec("Reasoning", b.reasoning);
+      md += sec("Concurring / Dissenting", b.concurringOrDissenting);
+      md += sec("Your Analysis", b.analysis);
+      md += sec("Key Takeaway", b.keyTakeaway);
+      return md.trim();
+    };
+
+    const renderBrief = (b) => {
+      const html = `
+        <div class="section">
+          <div class="badge">Case Brief</div>
+          <h3 class="title">${b.caseNameCitation || 'Untitled Case'}</h3>
+          ${b.course ? `<div class="hint"><b>Course:</b> ${b.course}</div>` : ""}
+          <div class="out">
+            ${b.facts ? `<h4>Facts</h4><p>${b.facts}</p>`:""}
+            ${b.proceduralHistory ? `<h4>Procedural History</h4><p>${b.proceduralHistory}</p>`:""}
+            ${b.issues && b.issues.length ? `<h4>Issues</h4><ul>${b.issues.map(i=>`<li>${i}</li>`).join("")}</ul>`:""}
+            ${b.ruleOfLaw ? `<h4>Rule of Law</h4><p>${b.ruleOfLaw}</p>`:""}
+            ${b.holding ? `<h4>Holding</h4><p>${b.holding}</p>`:""}
+            ${b.reasoning ? `<h4>Reasoning</h4><p>${b.reasoning}</p>`:""}
+            ${b.concurringOrDissenting ? `<h4>Concurring / Dissenting</h4><p>${b.concurringOrDissenting}</p>`:""}
+            ${b.analysis ? `<h4>Your Analysis</h4><p>${b.analysis}</p>`:""}
+            ${b.keyTakeaway ? `<h4>Key Takeaway</h4><p>${b.keyTakeaway}</p>`:""}
+          </div>
+        </div>
+      `;
+      els.output.innerHTML = html;
+      const md = mdFromBrief(b);
+      els.copy.disabled = false;
+      els.download.disabled = false;
+      els.copy.onclick = async () => {
+        await navigator.clipboard.writeText(md);
+        els.copyOk.style.display = 'inline';
+        setTimeout(()=> els.copyOk.style.display='none', 1400);
+      };
+      els.download.onclick = () => {
+        const blob = new Blob([md], {type:"text/markdown"});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (b.caseNameCitation || "case-brief") + ".md";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+    };
+
+    async function generateBrief(){
+      els.status.textContent = "";
+      els.output.innerHTML = "";
+      els.copy.disabled = true;
+      els.download.disabled = true;
+
+      const payload = {
+        model: els.model.value,
+        style: els.style.value,
+        inputs: {
+          case: els.case.value,
+          course: els.course.value,
+          facts: els.facts.value,
+          proceduralHistory: els.procedure.value,
+          issues: els.issues.value,
+          ruleOfLaw: els.rule.value,
+          holding: els.holding.value,
+          reasoning: els.reasoning.value,
+          concurringOrDissenting: els.opinions.value,
+          analysis: els.analysis.value
+        }
+      };
+
+      els.go.disabled = true;
+      els.go.textContent = "Generating…";
+
+      try{
+        const res = await fetch(API_PATH, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if(!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderBrief(data.brief);
+        els.status.textContent = data.meta ? `Tokens used: ${data.meta.total_tokens ?? "—"}` : "";
+      }catch(err){
+        console.error(err);
+        els.status.textContent = "Something went wrong. Please try again.";
+      }finally{
+        els.go.disabled = false;
+        els.go.textContent = "Generate Brief";
+      }
+    }
+
+    els.go.addEventListener('click', generateBrief);
+  </script>
+</body>
+</html>
